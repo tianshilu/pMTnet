@@ -89,21 +89,29 @@ for one_class in HLA_ABC:
     #write HLA sequences into a library
     #class I alles
     name=''
-    sequence=''                                                                                                                        
+    sequence=''
     for line in prot:
-        if len(name)!=0:
-            if line.startswith('>HLA'):
+        if line.startswith('>HLA'):
+            # store the previous allele before starting a new one; the final allele is
+            # flushed after the loop (fixes the off-by-one that dropped the last entry)
+            if len(name)!=0:
                 pseudo=''
                 for i in range(0,33):
                     if len(sequence)>pseudo_seq_pos[i]:
                         pseudo=pseudo+sequence[pseudo_seq_pos[i]]
                 HLA_seq_lib[name]=pseudo
-                name=line.split(' ')[1]
-                sequence=''
-            else:
-                sequence=sequence+line.strip()
-        else:
             name=line.split(' ')[1]
+            sequence=''
+        else:
+            if len(name)!=0:
+                sequence=sequence+line.strip()
+    # flush the last allele in the file
+    if len(name)!=0:
+        pseudo=''
+        for i in range(0,33):
+            if len(sequence)>pseudo_seq_pos[i]:
+                pseudo=pseudo+sequence[pseudo_seq_pos[i]]
+        HLA_seq_lib[name]=pseudo
 ########################################
 # Input data encoding helper functions #
 ########################################
